@@ -120,7 +120,7 @@ func TestTreeCopiesDoNotBlockOnAPipeSwappedIn(t *testing.T) {
 		"CopyTreeFollowingLinks": func(dst string) error { _, err := CopyTreeFollowingLinks(src, dst, CopyOptions{}); return err },
 	} {
 		var copied, refused int
-		for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
+		for deadline := time.Now().Add(time.Second); refused < 20 && time.Now().Before(deadline); {
 			done := make(chan error, 1)
 			dst := t.TempDir()
 			go func() { done <- run(dst) }()
@@ -136,6 +136,9 @@ func TestTreeCopiesDoNotBlockOnAPipeSwappedIn(t *testing.T) {
 			}
 		}
 		t.Logf("%s: %d copies, %d refusals", name, copied, refused)
+		if refused == 0 {
+			t.Errorf("%s never refused the swapped-in pipe", name)
+		}
 	}
 }
 

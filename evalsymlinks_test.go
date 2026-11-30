@@ -14,6 +14,7 @@ var (
 
 var extendedPathCases = []struct{ in, want string }{
 	{`C:\short\path`, `C:\short\path`},
+	{`C:\` + strings.Repeat("x", 244), `C:\` + strings.Repeat("x", 244)},
 	{`\\server\share\` + strings.Repeat("x", 300), `\\server\share\` + strings.Repeat("x", 300)},
 	{`\\?\C:\` + strings.Repeat("x", 300), `\\?\C:\` + strings.Repeat("x", 300)},
 	{extendedLong, `\\?\` + extendedLong},
