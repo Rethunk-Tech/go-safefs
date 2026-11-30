@@ -7,16 +7,21 @@ import (
 	"testing"
 )
 
+var (
+	extendedLong  = `C:\Users\u\AppData\Local\App\blobs\` + strings.Repeat("a", 64) + `\` + strings.Repeat(`d\`, 80) + "f.dll"
+	extendedMixed = `C:/Users/u/AppData\Local/App/blobs/` + strings.Repeat("a", 64) + `\` + strings.Repeat(`d/`, 80) + "f.dll"
+)
+
+var extendedPathCases = []struct{ in, want string }{
+	{`C:\short\path`, `C:\short\path`},
+	{`\\server\share\` + strings.Repeat("x", 300), `\\server\share\` + strings.Repeat("x", 300)},
+	{`\\?\C:\` + strings.Repeat("x", 300), `\\?\C:\` + strings.Repeat("x", 300)},
+	{extendedLong, `\\?\` + extendedLong},
+	{extendedMixed, `\\?\` + strings.ReplaceAll(extendedMixed, "/", `\`)},
+}
+
 func TestExtendedPathOnlyPrefixesLongDrivePaths(t *testing.T) {
-	long := `C:\Users\u\AppData\Local\App\blobs\` + strings.Repeat("a", 64) + `\` + strings.Repeat(`d\`, 80) + "f.dll"
-	mixed := `C:/Users/u/AppData\Local/App/blobs/` + strings.Repeat("a", 64) + `\` + strings.Repeat(`d/`, 80) + "f.dll"
-	for _, tc := range []struct{ in, want string }{
-		{`C:\short\path`, `C:\short\path`},
-		{`\\server\share\` + strings.Repeat("x", 300), `\\server\share\` + strings.Repeat("x", 300)},
-		{`\\?\C:\` + strings.Repeat("x", 300), `\\?\C:\` + strings.Repeat("x", 300)},
-		{long, `\\?\` + long},
-		{mixed, `\\?\` + strings.ReplaceAll(mixed, "/", `\`)},
-	} {
+	for _, tc := range extendedPathCases {
 		got := ExtendedPath(tc.in)
 		if got != tc.want {
 			t.Errorf("ExtendedPath(%.40q) = %.40q, want %.40q", tc.in, got, tc.want)
@@ -78,9 +83,11 @@ func FuzzSamePath(f *testing.F) {
 }
 
 func FuzzExtendedPath(f *testing.F) {
-	long := `C:\Users\u\AppData\Local\App\blobs\` + strings.Repeat("a", 64) + `\` + strings.Repeat(`d\`, 80) + "f.dll"
-	for _, s := range []string{`C:\short\path`, `\\server\share\` + strings.Repeat("x", 300), `\\?\C:\` + strings.Repeat("x", 300), long, "", `C:\`, strings.Repeat("a", 248), `UNC\` + strings.Repeat("x", 244)} {
+	for _, s := range []string{"", `C:\`, strings.Repeat("a", 248), `UNC\` + strings.Repeat("x", 244)} {
 		f.Add(s)
+	}
+	for _, tc := range extendedPathCases {
+		f.Add(tc.in)
 	}
 	f.Fuzz(func(t *testing.T, abs string) {
 		got := ExtendedPath(abs)

@@ -12,37 +12,42 @@ import (
 
 func file() *fstest.MapFile { return &fstest.MapFile{Data: []byte("x")} }
 
+var (
+	foldBoth    = fstest.MapFS{"Data/x.txt": file(), "data/x.txt": file(), "only/Sub/x.txt": file(), "k.png": file(), "K.png": file()}
+	foldSplit   = fstest.MapFS{"Data/x.txt": file(), "Data/sub/z.txt": file(), "data/y.txt": file()}
+	foldCollide = fstest.MapFS{"Data/a.txt": file(), "data/a.txt": file()}
+	foldFileDir = fstest.MapFS{"a": file(), "A/b": file()}
+)
+
+var resolveFoldCases = []struct {
+	name string
+	fsys fs.FS
+	rel  string
+	want string
+	err  error
+}{
+	{"exact lower", foldBoth, "data/x.txt", "data/x.txt", nil},
+	{"exact upper", foldBoth, "Data/x.txt", "Data/x.txt", nil},
+	{"first variant", foldBoth, "DATA/x.txt", "Data/x.txt", nil},
+	{"deeper variant", foldBoth, "ONLY/sub/x.txt", "only/Sub/x.txt", nil},
+	{"sorted first of files", foldBoth, "k.PNG", "K.png", nil},
+	{"missing", foldBoth, "missing/x.txt", "", fs.ErrNotExist},
+	{"dotdot", foldBoth, "..", "", fs.ErrInvalid},
+	{"absolute", foldBoth, "/Data", "", fs.ErrInvalid},
+	{"root", foldBoth, ".", ".", nil},
+	{"backtrack to x", foldSplit, "data/x.txt", "Data/x.txt", nil},
+	{"backtrack to z", foldSplit, "data/sub/z.txt", "Data/sub/z.txt", nil},
+	{"other variant", foldSplit, "Data/y.txt", "data/y.txt", nil},
+	{"upper other variant", foldSplit, "DATA/y.txt", "data/y.txt", nil},
+	{"collision exact", foldCollide, "data/a.txt", "data/a.txt", nil},
+	{"collision folded", foldCollide, "DATA/a.txt", "Data/a.txt", nil},
+	{"file used as directory", foldFileDir, "a/b", "A/b", nil},
+	{"file used as directory, absent", foldFileDir, "a/c", "", fs.ErrNotExist},
+}
+
 func TestResolveFold(t *testing.T) {
 	t.Parallel()
-	both := fstest.MapFS{"Data/x.txt": file(), "data/x.txt": file(), "only/Sub/x.txt": file(), "k.png": file(), "K.png": file()}
-	split := fstest.MapFS{"Data/x.txt": file(), "Data/sub/z.txt": file(), "data/y.txt": file()}
-	collide := fstest.MapFS{"Data/a.txt": file(), "data/a.txt": file()}
-	fileDir := fstest.MapFS{"a": file(), "A/b": file()}
-	for _, tc := range []struct {
-		name string
-		fsys fs.FS
-		rel  string
-		want string
-		err  error
-	}{
-		{"exact lower", both, "data/x.txt", "data/x.txt", nil},
-		{"exact upper", both, "Data/x.txt", "Data/x.txt", nil},
-		{"first variant", both, "DATA/x.txt", "Data/x.txt", nil},
-		{"deeper variant", both, "ONLY/sub/x.txt", "only/Sub/x.txt", nil},
-		{"sorted first of files", both, "k.PNG", "K.png", nil},
-		{"missing", both, "missing/x.txt", "", fs.ErrNotExist},
-		{"dotdot", both, "..", "", fs.ErrInvalid},
-		{"absolute", both, "/Data", "", fs.ErrInvalid},
-		{"root", both, ".", ".", nil},
-		{"backtrack to x", split, "data/x.txt", "Data/x.txt", nil},
-		{"backtrack to z", split, "data/sub/z.txt", "Data/sub/z.txt", nil},
-		{"other variant", split, "Data/y.txt", "data/y.txt", nil},
-		{"upper other variant", split, "DATA/y.txt", "data/y.txt", nil},
-		{"collision exact", collide, "data/a.txt", "data/a.txt", nil},
-		{"collision folded", collide, "DATA/a.txt", "Data/a.txt", nil},
-		{"file used as directory", fileDir, "a/b", "A/b", nil},
-		{"file used as directory, absent", fileDir, "a/c", "", fs.ErrNotExist},
-	} {
+	for _, tc := range resolveFoldCases {
 		got, err := ResolveFold(tc.fsys, tc.rel)
 		if !errors.Is(err, tc.err) || got != tc.want {
 			t.Errorf("%s: ResolveFold(%q) = %q, %v; want %q, %v", tc.name, tc.rel, got, err, tc.want, tc.err)
@@ -96,8 +101,11 @@ func TestResolveFoldRootRefusesALinkOut(t *testing.T) {
 
 func FuzzResolveFold(f *testing.F) {
 	fsys := fstest.MapFS{"Data/x.txt": file(), "Data/sub/z.txt": file(), "data/y.txt": file(), "data/Sub/w.txt": file()}
-	for _, s := range []string{"data/x.txt", "Data/x.txt", "DATA/sub/z.txt", "data/y.txt", "Data/y.txt", "data/sub/w.txt", ".", "..", "", "/", "a//b"} {
+	for _, s := range []string{"DATA/sub/z.txt", "data/sub/w.txt", "", "/", "a//b"} {
 		f.Add(s)
+	}
+	for _, tc := range resolveFoldCases {
+		f.Add(tc.rel)
 	}
 	f.Fuzz(func(t *testing.T, rel string) {
 		got, err := ResolveFold(fsys, rel)

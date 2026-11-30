@@ -127,36 +127,31 @@ func TestRealDirUnderARootReachedThroughALink(t *testing.T) {
 	}
 }
 
+var underRootCases = []struct {
+	why, root, p string
+	want         bool
+}{
+	{"path under filesystem root", "/", "/etc", true},
+	{"path equal to root", "/data", "/data", true},
+	{"sibling prefix", "/data", "/data-other", false},
+	{"UnderRoot must judge the cleaned path", "/data", "/data/../etc", false},
+	{"UnderRoot must judge the cleaned path", "/data", "/data/a/../b", true},
+	{"path outside root", "/data", "/etc", false},
+}
+
 func TestUnderRoot(t *testing.T) {
-	if !UnderRoot("/", "/etc") {
-		t.Fatal("path under filesystem root")
-	}
-	if !UnderRoot("/data", "/data") {
-		t.Fatal("path equal to root")
-	}
-	if UnderRoot("/data", "/data-other") {
-		t.Fatal("sibling prefix")
-	}
-	if UnderRoot("/data", "/data/../etc") || !UnderRoot("/data", "/data/a/../b") {
-		t.Error("UnderRoot must judge the cleaned path")
-	}
-	if UnderRoot("/data", "/etc") {
-		t.Fatal("path outside root")
+	for _, c := range underRootCases {
+		if got := UnderRoot(c.root, c.p); got != c.want {
+			t.Errorf("UnderRoot(%q, %q) = %v, want %v: %s", c.root, c.p, got, c.want, c.why)
+		}
 	}
 }
 
 func FuzzUnderRoot(f *testing.F) {
-	for _, pair := range [][2]string{
-		{"/", "/etc"},
-		{"/data", "/data"},
-		{"/data", "/data-other"},
-		{"/data", "/data/../etc"},
-		{"/data", "/data/a/../b"},
-		{"/data", "/etc"},
-		{"", "a"},
-		{".", ".."},
-	} {
-		f.Add(pair[0], pair[1])
+	f.Add("", "a")
+	f.Add(".", "..")
+	for _, c := range underRootCases {
+		f.Add(c.root, c.p)
 	}
 	f.Fuzz(func(t *testing.T, root, p string) {
 		in := UnderRoot(root, p)

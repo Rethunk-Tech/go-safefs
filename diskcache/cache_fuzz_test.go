@@ -13,19 +13,14 @@ import (
 )
 
 func FuzzPeek(f *testing.F) {
-	now := epoch.Format(time.RFC3339)
 	for _, body := range []string{
 		`{"fetched":"2026-01-01T12:00:00Z","value":[1,2]}`,
-		`{"fetched":"` + now + `","releases":[{"tag_name":"v0"}]}`,
-		`{"format":2,"fetched":"` + now + `","releases":[]}`,
-		`{"notes":"text"}`,
-		`{"id":7,"name":"x"}`,
-		`{"fetched":"` + now + `","version":"4.7.0"}`,
-		`{"fetched":"` + now + `","val`,
-		`{"value":"x"}`,
-		`{"fetched":"` + now + `","value":null}`,
-		`{"fetched":"` + now + `","value":"ok","build":"v1"}`,
+		`{"fetched":"` + epochStamp + `","value":null}`,
+		`{"fetched":"` + epochStamp + `","value":"ok","build":"v1"}`,
 	} {
+		f.Add(body)
+	}
+	for _, body := range otherShapes {
 		f.Add(body)
 	}
 	f.Fuzz(func(t *testing.T, body string) {

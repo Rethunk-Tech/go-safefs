@@ -146,19 +146,23 @@ func TestPutPeekRoundTripWritesTheContractKeys(t *testing.T) {
 	}
 }
 
+var epochStamp = epoch.Format(time.RFC3339)
+
+var otherShapes = map[string]string{
+	"releases-old":    `{"fetched":"` + epochStamp + `","releases":[{"tag_name":"v0"}]}`,
+	"releases-format": `{"format":2,"fetched":"` + epochStamp + `","releases":[]}`,
+	"notes":           `{"notes":"text"}`,
+	"bare":            `{"id":7,"name":"x"}`,
+	"version":         `{"fetched":"` + epochStamp + `","version":"4.7.0"}`,
+	"torn":            `{"fetched":"` + epochStamp + `","val`,
+	"no-fetched":      `{"value":"x"}`,
+}
+
 func TestOtherShapesReadAsAbsentAndNullAsPresent(t *testing.T) {
 	t.Parallel()
 	c, _ := newCache(t)
-	now := epoch.Format(time.RFC3339)
-	for name, body := range map[string]string{
-		"releases-old":    `{"fetched":"` + now + `","releases":[{"tag_name":"v0"}]}`,
-		"releases-format": `{"format":2,"fetched":"` + now + `","releases":[]}`,
-		"notes":           `{"notes":"text"}`,
-		"bare":            `{"id":7,"name":"x"}`,
-		"version":         `{"fetched":"` + now + `","version":"4.7.0"}`,
-		"torn":            `{"fetched":"` + now + `","val`,
-		"no-fetched":      `{"value":"x"}`,
-	} {
+	now := epochStamp
+	for name, body := range otherShapes {
 		if err := os.WriteFile(filepath.Join(c.Dir, name), []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
