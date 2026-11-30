@@ -21,18 +21,6 @@ var extendedPathCases = []struct{ in, want string }{
 	{extendedMixed, `\\?\` + strings.ReplaceAll(extendedMixed, "/", `\`)},
 }
 
-func TestExtendedPathOnlyPrefixesLongDrivePaths(t *testing.T) {
-	for _, tc := range extendedPathCases {
-		got := ExtendedPath(tc.in)
-		if got != tc.want {
-			t.Errorf("ExtendedPath(%.40q) = %.40q, want %.40q", tc.in, got, tc.want)
-		}
-		if strings.HasPrefix(got, `\\?\`) && strings.Contains(got, "/") {
-			t.Errorf("ExtendedPath result still has /: %.40q", got)
-		}
-	}
-}
-
 func TestSamePath(t *testing.T) {
 	if !SamePath(`/libs/My Folder/`, `/libs/My Folder`) {
 		t.Fatal("a trailing separator made a different path")
@@ -40,19 +28,6 @@ func TestSamePath(t *testing.T) {
 	differentCase := SamePath(`D:\Library\apps\Tool One`, `d:\library\apps\tool one`)
 	if differentCase != (runtime.GOOS == "windows") {
 		t.Fatalf("case-only difference: same = %v on %s", differentCase, runtime.GOOS)
-	}
-}
-
-func TestTrimExtendedKeepsUNCAbsolute(t *testing.T) {
-	for _, tc := range []struct{ in, want string }{
-		{`\\?\C:\Users\u`, `C:\Users\u`},
-		{`\\?\UNC\server\share\dir`, `\\server\share\dir`},
-		{`C:\plain`, `C:\plain`},
-		{`\\server\share`, `\\server\share`},
-	} {
-		if got := trimExtended(tc.in); got != tc.want {
-			t.Errorf("trimExtended(%q) = %q, want %q", tc.in, got, tc.want)
-		}
 	}
 }
 

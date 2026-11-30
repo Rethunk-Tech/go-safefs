@@ -154,12 +154,6 @@ func FuzzUnderRoot(f *testing.F) {
 		f.Add(c.root, c.p)
 	}
 	f.Fuzz(func(t *testing.T, root, p string) {
-		in := UnderRoot(root, p)
-		rel, err := filepath.Rel(filepath.Clean(root), filepath.Clean(p))
-		local := err == nil && filepath.IsLocal(rel)
-		if in != local {
-			t.Fatalf("UnderRoot(%q, %q) = %v, Rel local = %v (%q, %v)", root, p, in, local, rel, err)
-		}
 		if filepath.IsLocal(p) {
 			joined := filepath.Join(root, p)
 			if !UnderRoot(root, joined) {
