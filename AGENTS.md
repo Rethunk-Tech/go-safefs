@@ -6,8 +6,7 @@ logging or settings, and only `golang.org/x/sys` beyond the standard library.
 
 ## Gate
 
-`gate` is the command. Each override in `.gate.toml` is there because a runner
-cannot resolve that check from PATH. The `windows-latest` test job is the only place
+`gate` is the command. The `windows-latest` test job is the only place
 Windows-only behaviour runs: `copy_windows_test.go`, `inode_windows_test.go`, `trash_windows_test.go`, the junction path in
 `link_windows.go` and the retry in `rename_windows.go`. A real reflink needs btrfs or XFS and ReFS ids need ReFS,
 so those tests probe and skip on the runners; CI proves the fallback only.
