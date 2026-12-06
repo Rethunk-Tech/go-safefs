@@ -19,8 +19,9 @@ enforces, which has no local counterpart.
 ## Exports
 
 A new export needs a call site in a consumer, not a use for it here.
-Tests are in the same package and exercise unexported code directly, so they are not a reason to
-export anything.
+The `safefs` tests are in the same package and exercise unexported code; the `diskcache` tests
+are in the external `diskcache_test` package and use only the exported surface. Neither is a
+reason to export anything.
 
 ## Dependencies
 
