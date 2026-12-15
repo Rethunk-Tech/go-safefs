@@ -6,6 +6,8 @@ Notable changes to `go-safefs`. The format follows
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-15
+
 ### Changed
 
 - Requires Go 1.27.5 and `golang.org/x/sys` v0.51.0. No exported API changes.
