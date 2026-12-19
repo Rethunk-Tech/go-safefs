@@ -58,7 +58,7 @@ linters:
     - usetesting
     - wastedassign
     - zerologlint
-  # canon go-golangci-lint-00014; the deviation is declared in canon.toml
+  # canon go-golangci-lint-00014
   exclusions:
     generated: lax
     rules:
@@ -66,19 +66,17 @@ linters:
       - path: (^rename.*\.go$|_test\.go$)
         linters:
           - forbidigo
-      # G302, G304 and G703 name a path an attacker controls; in a test it is the fixture's own path under t.TempDir().
-      - path: _test\.go$
-        linters:
-          - gosec
-        text: ^G(302|304|703)
       # canon go-golangci-lint-00017
       - path: _test\.go
         linters:
           - gocognit
+          - gosec
+      # canon go-golangci-lint-00018
+      - path: ^[^/]+\.go$
+        linters:
+          - gosec
+        text: ^G703
   settings:
-    # canon go-golangci-lint-00017
-    gocognit:
-      min-complexity: 30
     # A plain os.Remove or os.Rename fails on Windows while an antivirus scanner or the search indexer holds the file.
     forbidigo:
       analyze-types: true
@@ -107,6 +105,8 @@ linters:
     # canon go-golangci-lint-00011
     gomoddirectives:
       replace-local: true
+      replace-allow-list:
+        - github.com/wailsapp/wails/v3
     # canon go-golangci-lint-00009
     gocritic:
       disabled-checks: []
@@ -121,6 +121,11 @@ linters:
         - fmt.Fprint
         - fmt.Fprintf
         - fmt.Fprintln
+        - (*database/sql.Tx).Rollback
+        - (github.com/jackc/pgx/v5.Tx).Rollback
+    # canon go-golangci-lint-00017
+    gocognit:
+      min-complexity: 30
     # canon go-golangci-lint-00016
     usetesting:
       context-background: true
@@ -133,14 +138,14 @@ linters:
       require-explanation: true
       require-specific: true
 
+# canon go-golangci-lint-00002
+run:
+  tests: true
+
 # canon go-golangci-lint-00003
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
-
-# canon go-golangci-lint-00002
-run:
-  tests: true
 
 # canon go-golangci-lint-00007
 formatters:

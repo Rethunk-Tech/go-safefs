@@ -1,5 +1,4 @@
 reconciled = "canon v0.1.0-poc"
 
 [deviations]
-'go-golangci-lint-00014 rules:(^rename.*\.go$|_test\.go$):forbidigo' = "removes and renames use the retrying calls; test paths are fixtures"
-'go-golangci-lint-00014 rules:_test\.go$:gosec' = "removes and renames use the retrying calls; test paths are fixtures"
+'go-golangci-lint-00014 rules:(^rename.*\.go$|_test\.go$):forbidigo' = "removes and renames use the retrying calls"
