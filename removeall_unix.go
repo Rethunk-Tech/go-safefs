@@ -17,7 +17,7 @@ import (
 // different device from the root stands for a mount.
 func checkNoMountsInside(path string) error {
 	// A missing path, a file or a link has nothing below it; os.RemoveAll reports or removes it.
-	if info, err := os.Lstat(path); err == nil && info.IsDir() { // #nosec G703 -- the folder the caller asked to remove
+	if info, err := os.Lstat(path); err == nil && info.IsDir() {
 		return checkDir(path, info)
 	}
 	return nil
@@ -66,7 +66,7 @@ func deviceChangesBelow(path string, root fs.FileInfo) error {
 	if !ok {
 		return nil
 	}
-	return filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error { // #nosec G703 -- the folder the caller asked to remove
+	return filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil // removed meanwhile
 		}

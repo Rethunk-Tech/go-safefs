@@ -69,7 +69,7 @@ func parentAt(dir, name string, mkdir bool) (parent int, base string, closer fun
 	if err != nil {
 		return 0, "", func() {}, err
 	}
-	dfd, err := unix.Open(dir, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0) // #nosec G304 G703 -- Cache.Dir, the folder the caller named
+	dfd, err := unix.Open(dir, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
 	if err != nil {
 		return 0, "", func() {}, err
 	}

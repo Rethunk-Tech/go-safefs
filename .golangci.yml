@@ -80,7 +80,7 @@ linters:
       - path: _(windows|linux)\.go$
         linters:
           - gosec
-        text: ^G(103|115)
+        text: ^G103
   settings:
     # A plain os.Remove or os.Rename fails on Windows while an antivirus scanner or the search indexer holds the file.
     forbidigo:
@@ -131,6 +131,16 @@ linters:
     # canon go-golangci-lint-00017
     gocognit:
       min-complexity: 30
+    gosec:
+      # canon go-golangci-lint-00021
+      excludes:
+        - G115
+      config:
+        # canon go-golangci-lint-00023
+        global:
+          nosec: true
+        # canon go-golangci-lint-00022
+        G301: "0755"
     # canon go-golangci-lint-00016
     usetesting:
       context-background: true

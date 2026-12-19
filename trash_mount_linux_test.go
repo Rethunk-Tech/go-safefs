@@ -23,7 +23,6 @@ func TestTrashRefusesAMountInside(t *testing.T) {
 	if _, err := exec.LookPath("unshare"); err != nil {
 		t.Skip("no unshare:", err)
 	}
-	// #nosec G204 G702 -- unshare running this test binary
 	cmd := exec.CommandContext(t.Context(), "unshare", "-rm", os.Args[0], "-test.run=^TestTrashRefusesAMountInside$", "-test.v")
 	cmd.Env = append(os.Environ(), trashMountChildEnv+"=1")
 	out, err := cmd.CombinedOutput()

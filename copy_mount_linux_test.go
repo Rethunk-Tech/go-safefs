@@ -22,7 +22,6 @@ func TestCopyTreeSkipsAMountInside(t *testing.T) {
 	if _, err := exec.LookPath("unshare"); err != nil {
 		t.Skip("no unshare:", err)
 	}
-	// #nosec G204 G702 -- unshare running this test binary
 	cmd := exec.CommandContext(t.Context(), "unshare", "-rm", os.Args[0], "-test.run=^TestCopyTreeSkipsAMountInside$", "-test.v")
 	cmd.Env = append(os.Environ(), copyMountChildEnv+"=1")
 	out, err := cmd.CombinedOutput()
@@ -84,7 +83,6 @@ func TestCopyTreeSkipsAMountInsideALinkedSource(t *testing.T) {
 	if _, err := exec.LookPath("unshare"); err != nil {
 		t.Skip("no unshare:", err)
 	}
-	// #nosec G204 G702 -- unshare running this test binary
 	cmd := exec.CommandContext(t.Context(), "unshare", "-rm", os.Args[0], "-test.run=^TestCopyTreeSkipsAMountInsideALinkedSource$", "-test.v")
 	cmd.Env = append(os.Environ(), copyMountLinkChildEnv+"=1")
 	out, err := cmd.CombinedOutput()

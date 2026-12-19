@@ -33,7 +33,7 @@ func Trash(path string) error {
 	}
 	files, info := filepath.Join(data, "Trash", "files"), filepath.Join(data, "Trash", "info")
 	for _, dir := range []string{files, info} {
-		if err := os.MkdirAll(dir, 0o700); err != nil { // #nosec G703 -- the user's own trash, from XDG_DATA_HOME or home
+		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return err
 		}
 	}
@@ -46,10 +46,10 @@ func Trash(path string) error {
 		}
 		record := filepath.Join(info, name+".trashinfo")
 		// A trashed file whose record was lost still holds someone's data; rename would silently replace it.
-		if _, err := os.Lstat(filepath.Join(files, name)); err == nil { // #nosec G703 -- the user's own trash
+		if _, err := os.Lstat(filepath.Join(files, name)); err == nil {
 			continue
 		}
-		f, err := os.OpenFile(record, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) // #nosec G304 G703 -- a new record in the user's own trash
+		f, err := os.OpenFile(record, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // a new record in the user's own trash
 		if errors.Is(err, os.ErrExist) {
 			continue
 		}
@@ -64,7 +64,7 @@ func Trash(path string) error {
 			werr = moveAcross(abs, filepath.Join(files, name))
 		}
 		if werr != nil {
-			if _, err := os.Lstat(filepath.Join(files, name)); err != nil { // #nosec G703 -- the copy just made in the user's own trash
+			if _, err := os.Lstat(filepath.Join(files, name)); err != nil {
 				_ = Remove(record)
 			}
 			return fmt.Errorf("moving %s to the trash: %w", abs, werr)
@@ -103,13 +103,13 @@ func copyAll(from, to string) error {
 		if err != nil {
 			return err
 		}
-		return os.Symlink(target, to) // #nosec G703 -- inside the user's own trash
+		return os.Symlink(target, to)
 	case !info.IsDir() && !info.Mode().IsRegular():
 		return fmt.Errorf("%s: %w", from, ErrNotRegular) // a pipe has nothing to copy and opening one blocks
 	case !info.IsDir():
 		return copyRegular(from, to, info.Mode().Perm())
 	}
-	if err := os.Mkdir(to, info.Mode().Perm()|0o700); err != nil { // #nosec G703 -- inside the user's own trash
+	if err := os.Mkdir(to, info.Mode().Perm()|0o700); err != nil {
 		return err
 	}
 	src, err := os.OpenRoot(from)
@@ -162,7 +162,7 @@ func copyAll(from, to string) error {
 // copyRegular copies one file, for a trashed path that is a file rather than a folder.
 func copyRegular(from, to string, perm fs.FileMode) error {
 	// O_NOFOLLOW and O_NONBLOCK close the window in which the path becomes a link or a pipe after copyAll's check.
-	in, err := os.OpenFile(from, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0) // #nosec G304 G703 -- the file the caller asked to trash
+	in, err := os.OpenFile(from, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0) //nolint:gosec // the file the caller asked to trash
 	if err != nil {
 		return err
 	}
@@ -170,7 +170,7 @@ func copyRegular(from, to string, perm fs.FileMode) error {
 	if st, err := in.Stat(); err != nil || !st.Mode().IsRegular() {
 		return errors.Join(err, fmt.Errorf("%s: %w", from, ErrNotRegular))
 	}
-	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm) // #nosec G304 G703 -- inside the user's own trash
+	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm) //nolint:gosec // inside the user's own trash
 	if err != nil {
 		return err
 	}

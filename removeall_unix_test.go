@@ -24,7 +24,6 @@ func TestRemoveAllRefusesAMountInside(t *testing.T) {
 	if _, err := exec.LookPath("unshare"); err != nil {
 		t.Skip("no unshare:", err)
 	}
-	// #nosec G204 G702 -- unshare running this test binary
 	cmd := exec.CommandContext(t.Context(), "unshare", "-rm", os.Args[0], "-test.run=^TestRemoveAllRefusesAMountInside$", "-test.v")
 	cmd.Env = append(os.Environ(), mountChildEnv+"=1")
 	out, err := cmd.CombinedOutput()
@@ -74,7 +73,6 @@ func TestATmpfsChildIsAMountEvenWithoutTheMountTable(t *testing.T) {
 	if _, err := exec.LookPath("unshare"); err != nil {
 		t.Skip("no unshare:", err)
 	}
-	// #nosec G204 G702 -- unshare running this test binary
 	cmd := exec.CommandContext(t.Context(), "unshare", "-rm", os.Args[0], "-test.run=^TestATmpfsChildIsAMountEvenWithoutTheMountTable$", "-test.v")
 	cmd.Env = append(os.Environ(), tmpfsChildEnv+"=1")
 	out, err := cmd.CombinedOutput()
