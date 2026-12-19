@@ -87,7 +87,7 @@ func pidsUsing(path string) ([]uint32, error) {
 	buf := make([]uintptr, 256)
 	for {
 		var iosb windows.IO_STATUS_BLOCK
-		err := windows.NtQueryInformationFile(h, &iosb, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf))*uint32(unsafe.Sizeof(buf[0])), fileProcessIdsUsingFileInformation) //nolint:gosec // G103: the call fills a caller-owned buffer
+		err := windows.NtQueryInformationFile(h, &iosb, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf))*uint32(unsafe.Sizeof(buf[0])), fileProcessIdsUsingFileInformation) //nolint:gosec // G115: the buffer length fits in 32 bits
 		if errors.Is(err, windows.STATUS_INFO_LENGTH_MISMATCH) && len(buf) < 1<<16 {
 			buf = make([]uintptr, len(buf)*4)
 			continue
@@ -125,19 +125,19 @@ func appNames(pids []uint32) map[uint32]string {
 		return out
 	}
 	var session uint32
-	key := make([]uint16, 33)                                                                                           // CCH_RM_SESSION_KEY + 1
-	if r, _, _ := rmStartSession.Call(uintptr(unsafe.Pointer(&session)), 0, uintptr(unsafe.Pointer(&key[0]))); r != 0 { //nolint:gosec // G103: the Restart Manager takes pointers to its out-parameters
+	key := make([]uint16, 33) // CCH_RM_SESSION_KEY + 1
+	if r, _, _ := rmStartSession.Call(uintptr(unsafe.Pointer(&session)), 0, uintptr(unsafe.Pointer(&key[0]))); r != 0 {
 		return out
 	}
 	defer func() { _, _, _ = rmEndSession.Call(uintptr(session)) }()
-	if r, _, _ := rmRegisterResources.Call(uintptr(session), 0, 0, uintptr(len(procs)), uintptr(unsafe.Pointer(&procs[0])), 0, 0); r != 0 { //nolint:gosec // G103: RmRegisterResources reads a caller-owned array
+	if r, _, _ := rmRegisterResources.Call(uintptr(session), 0, 0, uintptr(len(procs)), uintptr(unsafe.Pointer(&procs[0])), 0, 0); r != 0 {
 		return out
 	}
 	infos := make([]rmProcessInfo, len(procs)+4)
 	for {
 		var needed, reasons uint32
-		count := uint32(len(infos))                                                                                                                                                           //nolint:gosec // G115: a handful of processes
-		r, _, _ := rmGetList.Call(uintptr(session), uintptr(unsafe.Pointer(&needed)), uintptr(unsafe.Pointer(&count)), uintptr(unsafe.Pointer(&infos[0])), uintptr(unsafe.Pointer(&reasons))) //nolint:gosec // G103: RmGetList fills caller-owned buffers
+		count := uint32(len(infos)) //nolint:gosec // G115: a handful of processes
+		r, _, _ := rmGetList.Call(uintptr(session), uintptr(unsafe.Pointer(&needed)), uintptr(unsafe.Pointer(&count)), uintptr(unsafe.Pointer(&infos[0])), uintptr(unsafe.Pointer(&reasons)))
 		if windows.Errno(r) == windows.ERROR_MORE_DATA {
 			infos = make([]rmProcessInfo, needed+4)
 			continue

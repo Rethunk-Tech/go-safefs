@@ -46,7 +46,7 @@ func Trash(path string) error {
 	// The list of paths ends with a second NUL.
 	from = append(from, 0)
 	op := shFileOpStruct{wFunc: foDelete, from: &from[0], flags: fofSilent | fofNoConfirmation | fofAllowUndo | fofNoErrorUI}
-	r, _, _ := shFileOperation.Call(uintptr(unsafe.Pointer(&op))) //nolint:gosec // G103: SHFileOperation takes a pointer to the op struct
+	r, _, _ := shFileOperation.Call(uintptr(unsafe.Pointer(&op)))
 	if r == 0 && op.aborted != 0 {
 		r = deOpCancelled
 	}

@@ -67,7 +67,7 @@ linters:
         linters:
           - forbidigo
       # canon go-golangci-lint-00017
-      - path: _test\.go
+      - path: (_test\.go$|(^|/)\w*test\w*/)
         linters:
           - gocognit
           - gosec
@@ -76,6 +76,11 @@ linters:
         linters:
           - gosec
         text: ^G703
+      # canon go-golangci-lint-00019
+      - path: _(windows|linux)\.go$
+        linters:
+          - gosec
+        text: ^G103
   settings:
     # A plain os.Remove or os.Rename fails on Windows while an antivirus scanner or the search indexer holds the file.
     forbidigo:
