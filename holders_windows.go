@@ -87,7 +87,7 @@ func pidsUsing(path string) ([]uint32, error) {
 	buf := make([]uintptr, 256)
 	for {
 		var iosb windows.IO_STATUS_BLOCK
-		err := windows.NtQueryInformationFile(h, &iosb, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf))*uint32(unsafe.Sizeof(buf[0])), fileProcessIdsUsingFileInformation) //nolint:gosec // G115: the buffer length fits in 32 bits
+		err := windows.NtQueryInformationFile(h, &iosb, (*byte)(unsafe.Pointer(&buf[0])), uint32(len(buf))*uint32(unsafe.Sizeof(buf[0])), fileProcessIdsUsingFileInformation)
 		if errors.Is(err, windows.STATUS_INFO_LENGTH_MISMATCH) && len(buf) < 1<<16 {
 			buf = make([]uintptr, len(buf)*4)
 			continue
@@ -95,10 +95,10 @@ func pidsUsing(path string) ([]uint32, error) {
 		if err != nil {
 			return nil, err
 		}
-		n := min(int(uint32(buf[0])), len(buf)-1) //nolint:gosec // G115: the count is a ULONG
+		n := min(int(uint32(buf[0])), len(buf)-1)
 		out := make([]uint32, 0, n)
 		for _, id := range buf[1 : 1+n] {
-			out = append(out, uint32(id)) //nolint:gosec // G115: Windows process ids fit in 32 bits
+			out = append(out, uint32(id))
 		}
 		return out, nil
 	}
@@ -136,7 +136,7 @@ func appNames(pids []uint32) map[uint32]string {
 	infos := make([]rmProcessInfo, len(procs)+4)
 	for {
 		var needed, reasons uint32
-		count := uint32(len(infos)) //nolint:gosec // G115: a handful of processes
+		count := uint32(len(infos))
 		r, _, _ := rmGetList.Call(uintptr(session), uintptr(unsafe.Pointer(&needed)), uintptr(unsafe.Pointer(&count)), uintptr(unsafe.Pointer(&infos[0])), uintptr(unsafe.Pointer(&reasons)))
 		if windows.Errno(r) == windows.ERROR_MORE_DATA {
 			infos = make([]rmProcessInfo, needed+4)
