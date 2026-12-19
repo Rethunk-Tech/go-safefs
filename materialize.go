@@ -159,10 +159,10 @@ func sameFile(src, dst string) bool {
 	if SamePath(src, dst) {
 		return true
 	}
-	a, err := os.Stat(src) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	a, err := os.Stat(src)
 	if err != nil {
 		return false
 	}
-	b, err := os.Stat(dst) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	b, err := os.Stat(dst)
 	return err == nil && os.SameFile(a, b)
 }

@@ -25,6 +25,6 @@ func heldUnder(src, p string, f *os.File) bool {
 	if err != nil {
 		return false
 	}
-	at, err := os.Stat(resolved) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	at, err := os.Stat(resolved)
 	return err == nil && os.SameFile(held, at)
 }

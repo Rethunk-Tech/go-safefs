@@ -10,7 +10,7 @@ import (
 // Shared reports whether path is a symlink or a file with other hard links: writing it would change the file another
 // folder holds too.
 func Shared(path string) bool {
-	fi, err := os.Lstat(path) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	fi, err := os.Lstat(path)
 	if err != nil {
 		return false
 	}
@@ -26,7 +26,7 @@ func Unshare(path string) error {
 	if !Shared(path) {
 		return nil
 	}
-	src, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0) //nolint:gosec // G703: the caller names the path; taking one is this package's contract; O_NONBLOCK keeps a pipe from blocking the open
+	src, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0) //nolint:gosec // G304: the caller names the path; taking one is this package's contract; O_NONBLOCK keeps a pipe from blocking the open
 	if err != nil {
 		return err
 	}

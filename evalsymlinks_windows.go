@@ -24,7 +24,7 @@ func EvalSymlinks(p string) (string, error) {
 // heldUnder reports whether f holds a file under src, judged by the final path of f's own handle against that of src,
 // so no later lookup of a path an attacker can swap decides it.
 func heldUnder(src, _ string, f *os.File) bool {
-	d, err := os.Open(src) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	d, err := os.Open(src) //nolint:gosec // G304: the caller names the path; taking one is this package's contract
 	if err != nil {
 		return false
 	}

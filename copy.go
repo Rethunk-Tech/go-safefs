@@ -110,7 +110,7 @@ func CopyTree(src, dst string, opts CopyOptions) (skipped []string, err error) {
 		if err != nil {
 			return nil, err
 		}
-		err = filepath.WalkDir(src, func(_ string, d fs.DirEntry, walkErr error) error { //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+		err = filepath.WalkDir(src, func(_ string, d fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr
 			}
@@ -145,7 +145,7 @@ func CopyTree(src, dst string, opts CopyOptions) (skipped []string, err error) {
 // beginCopy creates dst and starts the batch that flushes the copy into it. The returned root is how every nested
 // dest write is confined: a symlink folder already in dst cannot redirect them out of it.
 func beginCopy(dst string, batch *syncBatch) (*os.Root, error) {
-	if err := os.MkdirAll(dst, 0o750); err != nil { //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	if err := os.MkdirAll(dst, 0o750); err != nil {
 		return nil, err
 	}
 	if err := batch.begin(dst); err != nil {
@@ -163,7 +163,7 @@ func LinkedDir(p string, info os.FileInfo) bool {
 	if info.Mode()&os.ModeSymlink == 0 && info.Mode().IsRegular() {
 		return false
 	}
-	st, err := os.Stat(p) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	st, err := os.Stat(p)
 	return err == nil && st.IsDir()
 }
 
@@ -317,7 +317,7 @@ func UnderRoot(root, p string) bool {
 // RealDirUnder reports whether p is a directory whose own path still resolves under root (itself resolved), not a
 // symlink directory or a junction/reparse that points somewhere else.
 func RealDirUnder(root, p string) bool {
-	info, err := os.Lstat(p) //nolint:gosec // G703: the caller names the path; taking one is this package's contract
+	info, err := os.Lstat(p)
 	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
 		return false
 	}

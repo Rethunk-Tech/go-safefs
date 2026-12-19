@@ -14,7 +14,7 @@ func TestCopyTreeSkipsAJunction(t *testing.T) {
 	writeFile(t, outside, "secret", "x")
 	writeFile(t, src, "a.txt", "a")
 	junc := filepath.Join(src, "junc")
-	if out, err := exec.CommandContext(t.Context(), "cmd", "/c", "mklink", "/J", junc, outside).CombinedOutput(); err != nil { //nolint:gosec // G204: cmd /c mklink with temp dirs this test created
+	if out, err := exec.CommandContext(t.Context(), "cmd", "/c", "mklink", "/J", junc, outside).CombinedOutput(); err != nil {
 		t.Skipf("junction not permitted: %v %s", err, out)
 	}
 	dst := t.TempDir()
